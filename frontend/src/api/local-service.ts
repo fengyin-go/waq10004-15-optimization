@@ -20,13 +20,34 @@ export function filterRows(rows: EntryRow[], filters: Record<string, string>): E
     return rows
   }
   return rows.filter((row) =>
-    pairs.every(([field, value]) => String(row[field] ?? '').includes(value.trim())),
+    pairs.every(([field, raw]) => {
+      const value = raw.trim()
+      const actual = String(row[field] ?? '')
+      // 日期口径字段（如记录日期、采样日期）以野外观察日期为准，按完整日期或年月前缀精确匹配，
+      // 不做子串包含，避免 2026-03-02 误匹配到其他日期片段。
+      if (field.endsWith('日期')) {
+        return actual === value || actual.startsWith(value)
+      }
+      return actual.includes(value)
+    }),
   )
 }
 
-export function listEntries(key: string, filters: Record<string, string> = {}): PageResult {
+export function listEntries(
+  key: string,
+  filters: Record<string, string> = {},
+  page = 1,
+  size?: number,
+): PageResult {
   const matched = filterRows(listRows(key), filters)
-  return { items: matched, total: matched.length, page: 1, size: matched.length }
+  const total = matched.length
+  if (size === undefined) {
+    return { items: matched, total, page: 1, size: total }
+  }
+  const safeSize = Math.max(1, size)
+  const safePage = Math.max(1, page)
+  const start = (safePage - 1) * safeSize
+  return { items: matched.slice(start, start + safeSize), total, page: safePage, size: safeSize }
 }
 
 export function createEntry(key: string, values: Record<string, string>): ActionResult {

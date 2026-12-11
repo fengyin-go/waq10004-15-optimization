@@ -8,7 +8,9 @@
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "e2e:phenology": "node scripts/e2e/phenology-e2e.mjs",
+    "e2e:perf": "node scripts/e2e/phenology-perf.mjs"
   },
   "dependencies": {
     "vue": "^3.4.21",

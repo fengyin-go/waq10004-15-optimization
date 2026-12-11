@@ -1,7 +1,8 @@
 import type { EntryRow } from './types'
+import { buildPhenologySeed } from './phenology-seed'
 
-// 示例数据：首次打开时播种，之后浏览器里的改动优先，重置才会回到这份。
-export const SEED_ROWS: Record<string, EntryRow[]> = {
+// 物候种子 3200 条，惰性构建，避免模块加载期固化后重置仍拿到旧结构。
+const STATIC_SEED_ROWS: Record<string, EntryRow[]> = {
   "plot": [
     {
       "id": 1,
@@ -248,47 +249,7 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
       "附注": "动物观测样例3"
     }
   ],
-  "phenology": [
-    {
-      "id": 1,
-      "status": "草稿",
-      "pending": true,
-      "abnormal": false,
-      "物种名称": "物候记录样例1",
-      "物候阶段": "物候记录样例1",
-      "记录日期": "2026-09-01",
-      "登记编号": "PHEN-0001",
-      "负责人": "物候记录样例1",
-      "生效版本": "物候记录样例1",
-      "附注": "物候记录样例1"
-    },
-    {
-      "id": 2,
-      "status": "待确认",
-      "pending": true,
-      "abnormal": true,
-      "物种名称": "物候记录样例2",
-      "物候阶段": "物候记录样例2",
-      "记录日期": "2026-09-02",
-      "登记编号": "PHEN-0002",
-      "负责人": "物候记录样例2",
-      "生效版本": "物候记录样例2",
-      "附注": "物候记录样例2"
-    },
-    {
-      "id": 3,
-      "status": "已确认",
-      "pending": false,
-      "abnormal": false,
-      "物种名称": "物候记录样例3",
-      "物候阶段": "物候记录样例3",
-      "记录日期": "2026-09-03",
-      "登记编号": "PHEN-0003",
-      "负责人": "物候记录样例3",
-      "生效版本": "物候记录样例3",
-      "附注": "物候记录样例3"
-    }
-  ],
+  // 物候记录单独惰性构建（3200 条，末两条为北岭冷杉返青争议），见文件末尾 SEED_ROWS。
   "canopy": [
     {
       "id": 1,
@@ -702,16 +663,16 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
   "summary": [
     {
       "id": 1,
-      "status": "草稿",
-      "pending": true,
+      "status": "已确认",
+      "pending": false,
       "abnormal": false,
-      "汇总年份": "年度汇总样例1",
-      "监测指标": "年度汇总样例1",
-      "汇总人员": "年度汇总样例1",
+      "汇总年份": "2026",
+      "监测指标": "北岭冷杉首次返青日（第一季度季报）",
+      "汇总人员": "年度汇总组",
       "登记编号": "SUMM-0001",
-      "负责人": "年度汇总样例1",
-      "生效版本": "年度汇总样例1",
-      "附注": "年度汇总样例1"
+      "负责人": "年度汇总组",
+      "生效版本": "2026 版",
+      "附注": "已受理交班单 PH-H0001：采用 2026-03-04 返青观察；旧季报凭原回执查询"
     },
     {
       "id": 2,
@@ -741,3 +702,13 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
     }
   ],
 }
+
+// 示例数据：首次打开时播种，之后浏览器里的改动优先，重置才会回到这份。
+// 物候表每次访问都重新构建 3200 条，保证重置与冷开拿到的是同一份最新结构。
+export const SEED_ROWS: Record<string, EntryRow[]> = { ...STATIC_SEED_ROWS }
+Object.defineProperty(SEED_ROWS, 'phenology', {
+  enumerable: true,
+  get() {
+    return buildPhenologySeed()
+  },
+})
